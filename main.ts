@@ -43,7 +43,7 @@ const EMA_MID = 36;
 const EMA_SLOW = 120;
 // Entry needs 60-bar momentum of at least this many basis points.
 const MOMENTUM_BARS = 60;
-const MOMENTUM_MIN_BPS = 60;
+const MOMENTUM_MIN_BPS = 100;
 // Bars of history before the first decision (the slow EMA needs its length).
 const WARMUP_BARS = EMA_SLOW;
 // Exit when the position is worth this far under its cost (150 bps = 1.5%).
@@ -170,7 +170,7 @@ function onBatch(state: BarsState, batch: Batch): OrderInput[] {
     if (s.lastExitBar !== null && s.bars - s.lastExitBar <= COOLDOWN_BARS) continue;
     if (s.emaFast === null || s.emaMid === null || s.emaSlow === null) continue;
     const closeNum = Number(close);
-    if (!(s.emaFast > s.emaMid && s.emaMid > s.emaSlow)) continue;
+    if (!(s.emaFast > s.emaMid)) continue; // slow-EMA alignment dropped (variant A)
     if (!(closeNum > s.emaFast)) continue;
     const mom = momentumBps(s);
     if (mom === null || mom < MOMENTUM_MIN_BPS) continue;
